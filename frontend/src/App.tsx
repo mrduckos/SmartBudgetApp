@@ -317,6 +317,12 @@ const expensesByCategory = expenseTransactions.reduce<
 
   const hasUnsavedBudgetChanges = monthlyBudget !== savedBudget
 
+  /**
+   * Returns the previous month in YYYY-MM format
+   * 
+   * Handles year rollovers automatically:
+   * 2026-01 -> 2025-12
+  */ 
   function getPreviousMonth(month: string) {
     const [year, monthNumber] = month.split("-").map(Number)
 
@@ -326,6 +332,16 @@ const expensesByCategory = expenseTransactions.reduce<
 
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`
   }
+
+
+  /**
+   * Extracts a comparable YYYY-MM string
+   * from transaction dates
+   * 
+   * Used instead of string slicing beacuse
+   * PostgreSQL DATE values may be returned
+   * as UTC timestamps in the frontend
+   */
 
   function getTransactionMonth(transactionDate: string) {
     const date = new Date(transactionDate)
@@ -350,6 +366,17 @@ const expensesByCategory = expenseTransactions.reduce<
   ).reduce (
     (sum, transaction) => sum + Number(transaction.amount), 0
   )
+
+  /**
+   * Calculates precentage change between
+   * two values
+   * 
+   * @param current 
+   * @param previous 
+   * 
+   * @returns null when previous value is 0
+   * to avoid misleading Infinity values
+   */
 
   function calculatePercentageChange(current: number, previous: number) {
     if (previous === 0) {
