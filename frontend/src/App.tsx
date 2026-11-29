@@ -6,6 +6,7 @@ import BudgetCard from './components/BudgetCard'
 import CategorySummary from './components/CategorySummary'
 import TransactionTable from './components/TransactionTable'
 import TransactionForm from './components/TransactionForm'
+import TrendCard from './components/TrendCard'
 
 
 
@@ -363,6 +364,45 @@ const expensesByCategory = expenseTransactions.reduce<
   const expenseChange = calculatePercentageChange(totalExpense, previousExpense)
 
   const savingsRate = totalIncome > 0 ? ((balance) / totalIncome) * 100 : null
+
+  function getLastSixMonths(selectedMonth: string) {
+    const [year, monthNumber] = selectedMonth.split("-").map(Number)
+
+    return Array.from({length: 6}, (_, index) => {
+      const date = new Date(year, monthNumber - 1 - (5 - index), 1)
+
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`
+
+      const label = date.toLocaleDateString("en-US", {
+        month: "short",
+        year: "numeric"
+      })
+
+      return {key, label}
+    })
+  }
+
+  const sixMonthTrend = getLastSixMonths(selectedMonth).map(({key, label}) => {
+    const monthTransactions = transactions.filter((transaction) => getTransactionMonth(
+      transaction.transaction_date) === key 
+    )
+
+    const income = monthTransactions.filter((transaction) =>
+      transaction.type === "income").reduce((sum, transaction) => 
+        sum + Number(transaction.amount), 0
+    )
+
+    const expenses = monthTransactions.filter((transaction) => 
+      transaction.type === "expense").reduce((sum, transaction) =>
+        sum + Number(transaction.amount), 0
+    )
+
+    return {
+      month: label,
+      income,
+      expenses
+    }
+  })
   
 
 return (
@@ -406,18 +446,23 @@ return (
     />
 
     <BudgetCard
-  monthlyBudget={monthlyBudget}
-  totalExpense={totalExpense}
-  remainingBudget={remainingBudget}
-  budgetPercentage={budgetPercentage}
-  isOverBudget={isOverBudget}
-  isWarningBudget={isWarningBudget}
-  isBudgetLoading={isBudgetLoading}
-  isBudgetSaving={isBudgetSaving}
-  hasUnsavedChanges={hasUnsavedBudgetChanges}
-  setMonthlyBudget={setMonthlyBudget}
-  saveBudget={saveBudget}
-/>
+      monthlyBudget={monthlyBudget}
+      totalExpense={totalExpense}
+      remainingBudget={remainingBudget}
+      budgetPercentage={budgetPercentage}
+      isOverBudget={isOverBudget}
+      isWarningBudget={isWarningBudget}
+      isBudgetLoading={isBudgetLoading}
+      isBudgetSaving={isBudgetSaving}
+      hasUnsavedChanges={hasUnsavedBudgetChanges}
+      setMonthlyBudget={setMonthlyBudget}
+      saveBudget={saveBudget}
+    />
+
+    <TrendCard 
+      data={sixMonthTrend}
+    />
+
 
     <CategorySummary
       categoryEntries={categoryEntries}
