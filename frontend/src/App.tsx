@@ -430,7 +430,6 @@ const expensesByCategory = expenseTransactions.reduce<
       expenses
     }
   })
-  
 
 return (
     <main>
