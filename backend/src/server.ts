@@ -3,6 +3,7 @@ import transactionsRouter from "./routes/transactions.js"
 import { pool } from "./db/database.js"
 import cors from "cors"
 import budgetsRouter from "./routes/budgets.js"
+import categoryBudgetsRouter from "./routes/categoryBudgets.js"
 
 const app = express()
 
@@ -38,3 +39,5 @@ app.listen(PORT, () => {
 })
 
 app.use("/api/budgets", budgetsRouter)
+
+app.use("/api/category-budgets", categoryBudgetsRouter)
