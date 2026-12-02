@@ -7,6 +7,7 @@ import CategorySummary from './components/CategorySummary'
 import TransactionTable from './components/TransactionTable'
 import TransactionForm from './components/TransactionForm'
 import TrendCard from './components/TrendCard'
+import type { CategoryBudget } from './types/categoryBudgets'
 
 
 
@@ -32,6 +33,7 @@ function App() {
   const [ isBudgetLoading, setIsBudgetLoading] = useState(false)
   const [ isBudgetSaving, setIsBudgetSaving ] = useState(false)
   const [ savedBudget, setSavedBudget ] = useState<number>(0)
+  const [ categoryBudgets, setCategoryBudgets ] = useState<CategoryBudget[]>([])
 
   const incomeCategories = [
     "Salary",
@@ -136,6 +138,29 @@ useEffect(() => {
   }
 
   fetchBudget()
+}, [selectedMonth])
+
+useEffect(() => {
+  async function fetchCategoryBudgets() {
+    try {
+      const response = await fetch(
+        `http://localhost:3001/api/category-budgets/${selectedMonth}`
+      )
+
+      if (!response.ok) {
+        throw new Error(
+          "Failed to fetch category budgets"
+        )
+      }
+
+      const data: CategoryBudget[] = await response.json()
+
+      setCategoryBudgets(data)
+    } catch (error) {
+      console.error("Failed to load category budgets: ", error)
+    }
+  }
+  fetchCategoryBudgets()
 }, [selectedMonth])
 
 async function handleSubmit(
@@ -492,6 +517,7 @@ return (
 
     <CategorySummary
       categoryEntries={categoryEntries}
+      categoryBudgets={categoryBudgets}
     />
 
   </div>
