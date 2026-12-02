@@ -19,12 +19,10 @@ export default function CategorySummary ({
             (item) => item.category === category
           );
 
-          const budgetAmount = budget ? Number(budget.amount)
-            : null;
+          const budgetAmount = budget ? Number(budget.amount) : null;
 
           const usagePercentage =
-            budgetAmount !== null &&
-            budgetAmount > 0 ? (amount / budgetAmount) * 100 : null;
+            budgetAmount !== null && budgetAmount > 0 ? (amount / budgetAmount) * 100 : null;
 
           return (
             <div
@@ -37,10 +35,7 @@ export default function CategorySummary ({
                 <p>
                   {amount.toFixed(2)} €
 
-                  {budgetAmount !== null &&
-                    ` / ${budgetAmount.toFixed(
-                      2
-                    )} €`}
+                  {budgetAmount !== null && ` / ${budgetAmount.toFixed(2)} €`}
                 </p>
               </div>
 
