@@ -9,6 +9,10 @@ import TransactionForm from './components/TransactionForm'
 import TrendCard from './components/TrendCard'
 import type { CategoryBudget } from './types/categoryBudgets'
 
+import { getPreviousMonth } from './utils/dateUtils'
+import { calculatePercentageChange } from './utils/analytics'
+import { calculateSavingsRate } from './utils/analytics'
+
 
 
 function App() {
@@ -342,21 +346,6 @@ const expensesByCategory = expenseTransactions.reduce<
 
   const hasUnsavedBudgetChanges = monthlyBudget !== savedBudget
 
-  /**
-   * Returns the previous month in YYYY-MM format
-   * 
-   * Handles year rollovers automatically:
-   * 2026-01 -> 2025-12
-  */ 
-  function getPreviousMonth(month: string) {
-    const [year, monthNumber] = month.split("-").map(Number)
-
-    const date = new Date(year, monthNumber - 1, 1)
-
-    date.setMonth(date.getMonth() - 1)
-
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`
-  }
 
 
   /**
@@ -392,30 +381,12 @@ const expensesByCategory = expenseTransactions.reduce<
     (sum, transaction) => sum + Number(transaction.amount), 0
   )
 
-  /**
-   * Calculates precentage change between
-   * two values
-   * 
-   * @param current 
-   * @param previous 
-   * 
-   * @returns null when previous value is 0
-   * to avoid misleading Infinity values
-   */
-
-  function calculatePercentageChange(current: number, previous: number) {
-    if (previous === 0) {
-      return null
-    }
-
-    return (((current - previous) / previous) * 100)
-  }
 
   const incomeChange = calculatePercentageChange(totalIncome, previousIncome)
 
   const expenseChange = calculatePercentageChange(totalExpense, previousExpense)
 
-  const savingsRate = totalIncome > 0 ? ((balance) / totalIncome) * 100 : null
+  const savingsRate = calculateSavingsRate(totalIncome, totalExpense)
 
   function getLastSixMonths(selectedMonth: string) {
     const [year, monthNumber] = selectedMonth.split("-").map(Number)
