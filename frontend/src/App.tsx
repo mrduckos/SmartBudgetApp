@@ -316,6 +316,43 @@ async function saveBudget() {
   }
 }
 
+async function saveCategoryBudget(category: string, amount: number) {
+  const response = await fetch (
+    `http://localhost:3001/api/category-budgets/${selectedMonth}/${category}`, 
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        amount
+      })
+    }
+  )
+
+  if (!response.ok) {
+    throw new Error (
+      "Failed to save category budget"
+    )
+  }
+
+  const savedBudget = await response.json()
+
+  setCategoryBudgets((current) => {
+    const existing = current.find((budget) => 
+      budget.category === category
+    )
+
+    if (existing) {
+      return current.map ((budget) => 
+        budget.category === category ? savedBudget : budget
+      )
+    }
+
+    return [...current, savedBudget]
+  })
+}
+
 const availableCategories = type === 'income' ? incomeCategories : expenseCagerogies
 
 const expenseTransactions = monthlyTransactions.filter(
@@ -489,6 +526,7 @@ return (
     <CategorySummary
       categoryEntries={categoryEntries}
       categoryBudgets={categoryBudgets}
+      saveCategoryBudget={saveCategoryBudget}
     />
 
   </div>

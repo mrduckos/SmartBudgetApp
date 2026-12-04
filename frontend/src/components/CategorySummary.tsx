@@ -1,14 +1,24 @@
 import type { CategoryBudget } from "../types/categoryBudgets";
+import { useState } from "react";
 
 type CategorySummaryProps = {
   categoryEntries: [string, number][];
   categoryBudgets: CategoryBudget[];
+  
+  saveCategoryBudget: (
+    category: string,
+    amount: number
+  ) => Promise<void>
 };
 
 export default function CategorySummary({
   categoryEntries,
   categoryBudgets,
+  saveCategoryBudget,
 }: CategorySummaryProps) {
+
+  const [budgetInputs, setBudgetInputs] = useState<Record<string, number>>({})
+
   return (
     <section className="category-summary">
       <h2>Category Budgets</h2>
@@ -21,6 +31,8 @@ export default function CategorySummary({
 
           const budgetAmount = budget ? Number(budget.amount) : null;
 
+          const currentValue = budgetInputs[category] ?? budgetAmount ?? 0
+
           const usagePercentage =
             budgetAmount !== null && budgetAmount > 0
               ? (amount / budgetAmount) * 100
@@ -31,7 +43,7 @@ export default function CategorySummary({
               ? null
               : usagePercentage >= 100
                 ? "danger"
-                : usagePercentage >= 90
+                : usagePercentage >= 70
                   ? "warning"
                   : "safe";
 
@@ -65,6 +77,32 @@ export default function CategorySummary({
                     />
                   </div>
                 )}
+
+                <div className="category-budget-editor">
+                  <input 
+                    type="number"
+                    min="0"
+                    step="10"
+                    value={currentValue}
+                    onChange={(event) =>
+                      setBudgetInputs((current) => ({
+                        ...current,
+                        [category]: Number(event.target.value
+                          ),
+                      }))
+                    }
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      saveCategoryBudget(category, currentValue)
+                    }
+                  >
+                    Save
+                  </button>
+
+                </div>
               </div>
             </div>
           );
