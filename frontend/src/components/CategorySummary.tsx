@@ -4,11 +4,8 @@ import { useState } from "react";
 type CategorySummaryProps = {
   categoryEntries: [string, number][];
   categoryBudgets: CategoryBudget[];
-  
-  saveCategoryBudget: (
-    category: string,
-    amount: number
-  ) => Promise<void>
+
+  saveCategoryBudget: (category: string, amount: number) => Promise<void>;
 };
 
 export default function CategorySummary({
@@ -16,30 +13,28 @@ export default function CategorySummary({
   categoryBudgets,
   saveCategoryBudget,
 }: CategorySummaryProps) {
+  const [budgetInputs, setBudgetInputs] = useState<Record<string, number>>({});
+  const [savingCategory, setSavingCategory] = useState<string | null>(null);
+  const [savedCategory, setSavedCategory] = useState<string | null>(null);
 
-  const [budgetInputs, setBudgetInputs] = useState<Record<string, number>>({})
-  const [savingCategory, setSavingCategory] = useState <string | null>(null)
-  const [savedCategory, setSavedCategory] = useState <string | null>(null)
+  async function handleSave(category: string, amount: number) {
+    setSavingCategory(category);
+    setSavedCategory(null);
 
-  async function handleSave (category: string, amount: number) {
-    
-    setSavingCategory(category)
-    setSavedCategory(null)
-    
     try {
-      await saveCategoryBudget(category, amount)
+      await saveCategoryBudget(category, amount);
 
       setBudgetInputs((current) => {
-        const updated = {...current}
-        delete updated[category]
-        return updated
-      })
+        const updated = { ...current };
+        delete updated[category];
+        return updated;
+      });
 
-      setSavedCategory(category)
+      setSavedCategory(category);
     } catch (error) {
-      console.error("Failed to save category budget", error)
+      console.error("Failed to save category budget", error);
     } finally {
-      setSavingCategory(null)
+      setSavingCategory(null);
     }
   }
 
@@ -55,12 +50,12 @@ export default function CategorySummary({
 
           const budgetAmount = budget ? Number(budget.amount) : null;
 
-          const currentValue = budgetInputs[category] ?? budgetAmount ?? 0
+          const currentValue = budgetInputs[category] ?? budgetAmount ?? 0;
 
-          const hasUnsavedChanges = 
+          const hasUnsavedChanges =
             budgetAmount === null
               ? budgetInputs[category] !== undefined
-              : currentValue !== budgetAmount
+              : currentValue !== budgetAmount;
 
           const usagePercentage =
             budgetAmount !== null && budgetAmount > 0
@@ -75,7 +70,6 @@ export default function CategorySummary({
                 : usagePercentage >= 70
                   ? "warning"
                   : "safe";
-          
 
           return (
             <div className="category-row" key={category}>
@@ -109,7 +103,7 @@ export default function CategorySummary({
                 )}
 
                 <div className="category-budget-editor">
-                  <input 
+                  <input
                     type="number"
                     min="0"
                     step="10"
@@ -117,38 +111,26 @@ export default function CategorySummary({
                     onChange={(event) =>
                       setBudgetInputs((current) => ({
                         ...current,
-                        [category]: Number(event.target.value
-                          ),
+                        [category]: Number(event.target.value),
                       }))
                     }
                   />
 
                   <button
                     type="button"
-                    disabled={
-                      savingCategory !== null || !hasUnsavedChanges
-                    }
-                    onClick={() =>
-                      handleSave(category, currentValue)
-                    }
+                    disabled={savingCategory !== null || !hasUnsavedChanges}
+                    onClick={() => handleSave(category, currentValue)}
                   >
                     {savingCategory === category ? "Saving..." : "Save"}
                   </button>
 
                   {savingCategory === category ? (
-                    <span className="budget-saving">
-                      Saving...
-                    </span>
+                    <span className="budget-saving">Saving...</span>
                   ) : hasUnsavedChanges ? (
-                    <span className="budget-unsaved">
-                      Unsaved changes
-                    </span>
+                    <span className="budget-unsaved">Unsaved changes</span>
                   ) : (
-                    <span className="budget-saved">
-                      ✓ Saved
-                    </span>
-                  )} 
-
+                    <span className="budget-saved">✓ Saved</span>
+                  )}
                 </div>
               </div>
             </div>

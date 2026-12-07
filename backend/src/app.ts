@@ -7,9 +7,11 @@ import categoryBudgetsRouter from "./routes/categoryBudgets.js";
 
 const app = express();
 
-app.use(cors({
-  origin: "http://localhost:5173",
-}));
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+  }),
+);
 
 app.use(express.json());
 

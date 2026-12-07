@@ -23,7 +23,13 @@
 }
 
 body {
-  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Arial,
+    sans-serif;
   margin: 0;
   background: var(--bg);
   color: var(--text);
@@ -161,7 +167,7 @@ tbody tr:hover {
   color: var(--income);
 }
 
-.trend-negative{
+.trend-negative {
   color: var(--expense);
 }
 
@@ -305,7 +311,9 @@ tbody tr:hover {
 .budget-progress-bar {
   height: 100%;
   background: var(--income);
-  transition: width 0.25s ease, background 0.25s ease;
+  transition:
+    width 0.25s ease,
+    background 0.25s ease;
 }
 
 .budget-progress-bar.warning-budget {
@@ -473,7 +481,7 @@ tbody tr:hover {
 
 .category-row:hover {
   transform: translateY(-2px);
-  background: rgba(255, 255, 255, 0.04)
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .category-progress {
@@ -488,7 +496,9 @@ tbody tr:hover {
 .category-progress-bar {
   height: 100%;
   background: var(--income);
-  transition: width 0.25s ease, background 0.25s ease;
+  transition:
+    width 0.25s ease,
+    background 0.25s ease;
 }
 
 .category-progress-bar.warning {
@@ -525,9 +535,6 @@ tbody tr:hover {
 .category-budget-editor button {
   padding: 0.5rem 0.9rem;
 }
-
-
-
 
 /* ---------- Form ---------- */
 

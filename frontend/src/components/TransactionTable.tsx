@@ -1,18 +1,18 @@
 import type { Transaction } from "../types/transaction";
 
 type TransactionTableProps = {
-    transactions: Transaction[]
-    handleDelete: (id: number) => void
-    handleEdit: (transaction: Transaction) => void
-}
+  transactions: Transaction[];
+  handleDelete: (id: number) => void;
+  handleEdit: (transaction: Transaction) => void;
+};
 
-export default function TransactionTable ({
-    transactions,
-    handleDelete,
-    handleEdit,
-} : TransactionTableProps) {
-    return (
-        <>
+export default function TransactionTable({
+  transactions,
+  handleDelete,
+  handleEdit,
+}: TransactionTableProps) {
+  return (
+    <>
       <h2>Transactions</h2>
 
       <table>
@@ -23,9 +23,7 @@ export default function TransactionTable ({
             <th>Type</th>
             <th>Date</th>
             <th>Category</th>
-            <th className="actions-column">
-              Actions
-            </th>
+            <th className="actions-column">Actions</th>
           </tr>
         </thead>
 
@@ -34,24 +32,18 @@ export default function TransactionTable ({
             <tr key={transaction.id}>
               <td>{transaction.description}</td>
 
-              <td>
-                {transaction.amount} €
-              </td>
+              <td>{transaction.amount} €</td>
 
               <td
-                className={
-                  transaction.type === "income"
-                    ? "income"
-                    : "expense"
-                }
+                className={transaction.type === "income" ? "income" : "expense"}
               >
                 {transaction.type}
               </td>
 
               <td>
-                {new Date(
-                  transaction.transaction_date
-                ).toLocaleDateString("fi-FI")}
+                {new Date(transaction.transaction_date).toLocaleDateString(
+                  "fi-FI",
+                )}
               </td>
 
               <td>{transaction.category}</td>
@@ -60,15 +52,12 @@ export default function TransactionTable ({
                 <button
                   className="delete-button"
                   onClick={() => {
-                    const confirmed =
-                      window.confirm(
-                        "Are you sure you want to delete this transaction?"
-                      );
+                    const confirmed = window.confirm(
+                      "Are you sure you want to delete this transaction?",
+                    );
 
                     if (confirmed) {
-                      handleDelete(
-                        transaction.id
-                      );
+                      handleDelete(transaction.id);
                     }
                   }}
                 >
@@ -77,9 +66,7 @@ export default function TransactionTable ({
 
                 <button
                   className="edit-button"
-                  onClick={() =>
-                    handleEdit(transaction)
-                  }
+                  onClick={() => handleEdit(transaction)}
                 >
                   Edit
                 </button>
@@ -89,5 +76,5 @@ export default function TransactionTable ({
         </tbody>
       </table>
     </>
-    )
+  );
 }
