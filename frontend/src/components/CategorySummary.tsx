@@ -18,6 +18,30 @@ export default function CategorySummary({
 }: CategorySummaryProps) {
 
   const [budgetInputs, setBudgetInputs] = useState<Record<string, number>>({})
+  const [savingCategory, setSavingCategory] = useState <string | null>(null)
+  const [savedCategory, setSavedCategory] = useState <string | null>(null)
+
+  async function handleSave (category: string, amount: number) {
+    
+    setSavingCategory(category)
+    setSavedCategory(null)
+    
+    try {
+      await saveCategoryBudget(category, amount)
+
+      setBudgetInputs((current) => {
+        const updated = {...current}
+        delete updated[category]
+        return updated
+      })
+
+      setSavedCategory(category)
+    } catch (error) {
+      console.error("Failed to save category budget", error)
+    } finally {
+      setSavingCategory(null)
+    }
+  }
 
   return (
     <section className="category-summary">
@@ -33,6 +57,11 @@ export default function CategorySummary({
 
           const currentValue = budgetInputs[category] ?? budgetAmount ?? 0
 
+          const hasUnsavedChanges = 
+            budgetAmount === null
+              ? budgetInputs[category] !== undefined
+              : currentValue !== budgetAmount
+
           const usagePercentage =
             budgetAmount !== null && budgetAmount > 0
               ? (amount / budgetAmount) * 100
@@ -46,6 +75,7 @@ export default function CategorySummary({
                 : usagePercentage >= 70
                   ? "warning"
                   : "safe";
+          
 
           return (
             <div className="category-row" key={category}>
@@ -95,12 +125,29 @@ export default function CategorySummary({
 
                   <button
                     type="button"
+                    disabled={
+                      savingCategory !== null || !hasUnsavedChanges
+                    }
                     onClick={() =>
-                      saveCategoryBudget(category, currentValue)
+                      handleSave(category, currentValue)
                     }
                   >
-                    Save
+                    {savingCategory === category ? "Saving..." : "Save"}
                   </button>
+
+                  {savingCategory === category ? (
+                    <span className="budget-saving">
+                      Saving...
+                    </span>
+                  ) : hasUnsavedChanges ? (
+                    <span className="budget-unsaved">
+                      Unsaved changes
+                    </span>
+                  ) : (
+                    <span className="budget-saved">
+                      ✓ Saved
+                    </span>
+                  )} 
 
                 </div>
               </div>
