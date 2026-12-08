@@ -11,7 +11,7 @@ CREATE TABLE budgets (
     id SERIAL PRIMARY KEY,
     month VARCHAR(7) UNIQUE NOT NULL,
     amount NUMERIC(10,2) NOT NULL CHECK (amount >= 0)
-)
+);
 
 CREATE TABLE category_budgets (
     id SERIAL PRIMARY KEY,
