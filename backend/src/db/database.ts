@@ -1,9 +1,10 @@
 import { Pool } from "pg";
 
 const databaseName =
-  process.env.NODE_ENV === "test"
+  process.env.DB_NAME ??
+  (process.env.NODE_ENV === "test"
     ? "smartbudget_test"
-    : "smartbudget";
+    : "smartbudget");
 
 export const pool = new Pool({
   user: "postgres",

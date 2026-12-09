@@ -4,6 +4,7 @@ import cors from "cors";
 import transactionsRouter from "./routes/transactions.js";
 import budgetsRouter from "./routes/budgets.js";
 import categoryBudgetsRouter from "./routes/categoryBudgets.js";
+import authRouter from "./routes/auth.js";
 
 const app = express();
 
@@ -24,5 +25,6 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/transactions", transactionsRouter);
 app.use("/api/budgets", budgetsRouter);
 app.use("/api/category-budgets", categoryBudgetsRouter);
+app.use("/api/auth", authRouter);
 
 export default app;
