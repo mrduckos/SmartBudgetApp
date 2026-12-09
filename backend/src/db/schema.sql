@@ -21,3 +21,10 @@ CREATE TABLE category_budgets (
 
     UNIQUE (month, category)
 );
+
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    email TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
