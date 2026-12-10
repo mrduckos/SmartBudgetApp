@@ -99,11 +99,78 @@ describe("POST /api/auth/register", () => {
     }
 
     await pool.query(
-    `
+      `
     DELETE FROM users
     WHERE email = ANY($1::text[])
     `,
       [createdEmails],
     );
+  });
+});
+
+describe("POST /api/auth/login", () => {
+  // Login tests
+  it("logs in with valid credentials", async () => {
+    const email = `login-${crypto.randomUUID()}@example.com`;
+    const password = "StrongTestPassword2026!";
+
+    try {
+      const registerResponse = await request(app)
+        .post("/api/auth/register")
+        .send({ email, password });
+
+      expect(registerResponse.status).toBe(201);
+
+      const response = await request(app)
+        .post("/api/auth/login")
+        .send({ email, password });
+
+      expect(response.status).toBe(200);
+
+      expect(response.body.message).toBe("Login successful");
+
+      expect(response.body.user.email).toBe(email);
+
+      expect(response.body.user).not.toHaveProperty("password_hash");
+    } finally {
+      // Clean up only this test's user.
+      const db = await pool.query("SELECT current_database()");
+
+      if (db.rows[0].current_database !== "smartbudget_test") {
+        throw new Error("Unsafe test database");
+      }
+
+      await pool.query("DELETE FROM users WHERE email = $1", [email]);
+    }
+  });
+
+  it("rejects incorrect password", async () => {
+    const response = await request(app).post("/api/auth/login").send({
+      email: "test@example.com",
+      password: "WrongPassword123!",
+    });
+
+    expect(response.status).toBe(401);
+
+    expect(response.body.message).toBe("Invalid credentials");
+  });
+
+  it("rejects unknown email", async () => {
+    const response = await request(app)
+      .post("/api/auth/login")
+      .send({
+        email: `unknown-${crypto.randomUUID()}@example.com`,
+        password: "SomePassword123!",
+      });
+
+    expect(response.status).toBe(401);
+
+    expect(response.body.message).toBe("Invalid credentials");
+  });
+
+  it("rejects missing credentials", async () => {
+    const response = await request(app).post("/api/auth/login").send({});
+
+    expect(response.status).toBe(400);
   });
 });
