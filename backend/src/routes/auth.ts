@@ -44,9 +44,9 @@ router.post("/register", async (req, res) => {
     // Save user to the database (PostgreSQL)
     const result = await pool.query(
       ` 
-                INSERT INTO users (email, password_hash) VALUES ($1, $2)
-                RETURNING id, email, created_at
-            `,
+        INSERT INTO users (email, password_hash) VALUES ($1, $2)
+        RETURNING id, email, created_at
+      `,
       [normalizedEmail, passwordHash],
     );
 
@@ -66,6 +66,60 @@ router.post("/register", async (req, res) => {
         message: "Email already registered",
       });
     }
+  }
+});
+
+router.post("/login", async (req, res) => {
+  try {
+    const { email, password } = req.body ?? {};
+
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.status(400).json({
+        message: "Email and password are required",
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const result = await pool.query(
+      `
+        SELECT id, email, password_hash, created_at
+        FROM users
+        WHERE email = $1
+      `,
+      [normalizedEmail],
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(401).json({
+        message: "Invalid credentials",
+      });
+    }
+
+    const user = result.rows[0];
+
+    const passwordMatch = await argon2.verify(user.password_hash, password);
+
+    if (!passwordMatch) {
+      return res.status(401).json({
+        message: "Invalid credentials",
+      });
+    }
+
+    return res.status(200).json({
+      message: "Login succesful",
+      user: {
+        id: user.id,
+        email: user.email,
+        created_at: user.created_at,
+      },
+    });
+  } catch (error) {
+    console.error("Login failed:", error);
+
+    return res.status(500).json({
+      message: "Login failed",
+    });
   }
 });
 
